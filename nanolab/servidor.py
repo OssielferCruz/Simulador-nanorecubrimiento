@@ -2,8 +2,10 @@
 
 import argparse
 import json
+import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Thread
 from urllib.parse import urlsplit
 
 from . import api
@@ -69,9 +71,13 @@ class Aplicacion(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description="Simulador web de nanorrecubrimiento CuO")
     parser.add_argument("--puerto", type=int, default=8765)
+    parser.add_argument("--abrir", action="store_true", help="abrir el navegador al iniciar")
     opciones = parser.parse_args()
     with ThreadingHTTPServer(("127.0.0.1", opciones.puerto), Aplicacion) as servidor:
-        print(f"NanoLab CuO · http://127.0.0.1:{servidor.server_port}/", flush=True)
+        url = f"http://127.0.0.1:{servidor.server_port}/"
+        print(f"NanoLab CuO · {url}", flush=True)
+        if opciones.abrir:
+            Thread(target=webbrowser.open, args=(url,), daemon=True).start()
         try:
             servidor.serve_forever()
         except KeyboardInterrupt:

@@ -40,6 +40,13 @@ class ServidorTest(unittest.TestCase):
                     respuesta = conn.getresponse()
                     self.assertEqual(respuesta.status, 200)
                     self.assertEqual(json.load(respuesta)["fijos"]["horizonte_h"], 24)
+                for ruta, tipo in (("/", "text/html"), ("/app.js", "text/javascript"),
+                                   ("/estilos.css", "text/css"), ("/assets/recubrimiento.webp", "image/webp")):
+                    conn.request("GET", ruta)
+                    respuesta = conn.getresponse()
+                    self.assertEqual(respuesta.status, 200)
+                    self.assertEqual(respuesta.headers.get_content_type(), tipo)
+                    self.assertTrue(respuesta.read())
                 for payload, esperado in (("{", 400), ('{"modo":"tasa"}', 200), ('{"modo":"otro"}', 422)):
                     conn.request("POST", "/api/simular", body=payload)
                     respuesta = conn.getresponse()
