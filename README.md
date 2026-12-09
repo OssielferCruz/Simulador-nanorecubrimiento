@@ -36,3 +36,7 @@ python -B -m unittest discover -s tests -v
 ```
 
 Las pruebas cubren los resultados base, la precedencia de los eventos, los controles con actividad nula, la sensibilidad al tamaño y el contrato HTTP. El código de simulación está en `nanolab/` y los recursos de la interfaz en `web/`.
+
+## Publicación estática
+
+La versión alojada ejecuta los módulos de `nanolab/` en un Web Worker con Pyodide 0.27.7. El servidor de desarrollo local conserva su API HTTP. Para reproducir la distribución alojable, ejecuta `npm pack pyodide@0.27.7` y después `python deploy/preparar.py pyodide-0.27.7.tgz dist`. El directorio `dist` contiene todos los recursos de ejecución. [Proyecto Pyodide](https://github.com/pyodide/pyodide/tree/0.27.7)

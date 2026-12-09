@@ -16,6 +16,7 @@ ARCHIVOS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/grafica.js": ("grafica.js", "text/javascript; charset=utf-8"),
+    "/transporte.js": ("transporte.js", "text/javascript; charset=utf-8"),
     "/estilos.css": ("estilos.css", "text/css; charset=utf-8"),
     "/assets/recubrimiento.webp": ("assets/recubrimiento.webp", "image/webp"),
 }

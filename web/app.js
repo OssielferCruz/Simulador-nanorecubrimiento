@@ -1,4 +1,5 @@
 import { Grafica } from './grafica.js';
+import { solicitar } from './transporte.js';
 
 const elemento = id => document.getElementById(id);
 const todos = selector => [...document.querySelectorAll(selector)];
@@ -64,7 +65,7 @@ async function calcular(turno) {
   const controlador = new AbortController();
   estado.pendiente = controlador;
   try {
-    const respuesta = await fetch('/api/simular', {
+    const respuesta = await solicitar('/api/simular', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ modo: estado.modo, parametros }), signal: controlador.signal,
     });
@@ -393,7 +394,7 @@ elemento('cerrar-guia').addEventListener('click', () => {
 
 async function iniciar() {
   try {
-    const respuesta = await fetch('/api/config');
+    const respuesta = await solicitar('/api/config');
     if (!respuesta.ok) throw new Error();
     estado.config = await respuesta.json();
     estado.tasaDemostracion = estado.config.tasa_meta_base_h;
