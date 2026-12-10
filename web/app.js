@@ -1,4 +1,5 @@
 import { Grafica } from './grafica.js';
+import { iniciarMecanismo } from './mecanismo.js';
 import { solicitar } from './transporte.js';
 
 const elemento = id => document.getElementById(id);
@@ -6,6 +7,7 @@ const todos = selector => [...document.querySelectorAll(selector)];
 const nombresModo = ['meta', 'tasa', 'cobre'];
 const operativos = ['carga_inicial', 'limpieza_h', 'aporte_h', 'carga_aporte'];
 const fisicos = ['diametro_nm', 'cuo_pct', 'volumen_ul'];
+const controlesConDeslizador = ['meta_pct', 'tasa_h', 'diametro_nm'];
 const cifras = (n, decimales = 2) => n == null ? '—' : new Intl.NumberFormat('es-NI', {
   minimumFractionDigits: decimales, maximumFractionDigits: decimales,
 }).format(n);
@@ -22,10 +24,14 @@ const grafica = new Grafica(elemento('grafica'), hora => {
 });
 
 function actualizaControles() {
-  texto('meta-valor', `${cifras(valor('meta_pct'), 0)} %`);
-  texto('tasa-valor', `${cifras(valor('tasa_h'), 3)} h⁻¹`);
-  texto('diametro-valor', `${cifras(valor('diametro_nm'), 0)} nm`);
-  texto('tasa-max', `${cifras(Number(elemento('tasa_h').max), 0)} h⁻¹`);
+  for (const id of controlesConDeslizador) {
+    const campo = elemento(id);
+    const deslizador = elemento(`${id}-slider`);
+    if (!campo.validity.valid) continue;
+    if (campo.valueAsNumber > Number(deslizador.max)) deslizador.max = Math.ceil(campo.valueAsNumber);
+    deslizador.value = campo.value;
+  }
+  texto('tasa-max', `${cifras(Number(elemento('tasa_h-slider').max), 0)} h⁻¹`);
   todos('[data-preset]').forEach(b => {
     const preset = estado.config?.escenarios[b.dataset.preset];
     b.setAttribute('aria-pressed', Boolean(preset && operativos.every(c => valor(c) === preset[c])));
@@ -57,7 +63,8 @@ async function calcular(turno) {
   const invalido = ids.find(id => !Number.isFinite(valor(id)) || !elemento(id).validity.valid);
   if (invalido) {
     const campo = elemento(invalido);
-    indicadorCarga(false, `Revisa ${campo.labels[0].textContent.trim()}. Rango de ${campo.min} a ${campo.max}.`, true);
+    const incremento = campo.validity.stepMismatch ? ` Usa incrementos de ${campo.step}.` : '';
+    indicadorCarga(false, `Revisa ${campo.labels[0].textContent.trim()}. Rango de ${campo.min} a ${campo.max}.${incremento}`, true);
     return;
   }
   const parametros = Object.fromEntries(ids.map(id => [id, valor(id)]));
@@ -289,7 +296,7 @@ function descargar(contenido, archivo, tipo) {
 }
 
 function fijarTasa(tasa) {
-  elemento('tasa_h').max = Math.max(4, Math.ceil(tasa));
+  elemento('tasa_h-slider').max = Math.max(4, Math.ceil(tasa));
   elemento('tasa_h').value = tasa.toFixed(3);
 }
 
@@ -302,9 +309,19 @@ const pasos = [
     texto: 'Prueba 25 nm y cambia α entre 1 y 0. Revisa la tabla y la curva de cobre acumulado. Con α = 0, los tres diámetros comparten el mismo resultado.' },
 ];
 
+function cargarParametros(paso) {
+  preajuste(paso?.preset ?? 'base');
+  for (const id of fisicos) elemento(id).value = estado.config.cobre[id];
+  elemento('efecto_tamano').checked = estado.config.cobre.efecto_tamano;
+  elemento('meta_pct').value = estado.config.meta_inicial_pct;
+  fijarTasa(paso?.modo === 'tasa' ? estado.tasaDemostracion : estado.config.tasa_inicial_h);
+  if (paso?.modo === 'cobre') elemento('diametro_nm').value = 25;
+}
+
 function guia(paso) {
   if (!estado.config) return;
   const p = pasos[paso];
+  estado.pasoGuia = p;
   elemento('guia').hidden = false;
   elemento('abrir-guia').setAttribute('aria-expanded', 'true');
   for (const b of todos('[data-paso]')) {
@@ -313,16 +330,10 @@ function guia(paso) {
   }
   texto('guia-titulo', p.titulo);
   texto('guia-texto', p.texto);
-  preajuste(p.preset);
-  elemento('meta_pct').value = 50;
-  if (paso === 1) fijarTasa(estado.tasaDemostracion);
-  if (paso === 2) {
-    for (const id of fisicos) elemento(id).value = estado.config.cobre[id];
-    elemento('diametro_nm').value = 25;
-    elemento('efecto_tamano').checked = true;
-  }
-  cambiarModo(p.modo);
-  if (paso === 2) estado.grafica = 'liberacion';
+  cargarParametros(p);
+  cambiarModo(p.modo, false);
+  if (p.modo === 'cobre') estado.grafica = 'liberacion';
+  programar();
 }
 
 todos('[data-modo]').forEach(b => {
@@ -344,13 +355,15 @@ todos('[data-grafica]').forEach(b => b.addEventListener('click', () => {
 }));
 todos('[data-preset]').forEach(b => b.addEventListener('click', () => { preajuste(b.dataset.preset); programar(); }));
 for (const id of [...operativos, ...fisicos, 'meta_pct', 'tasa_h', 'efecto_tamano']) elemento(id).addEventListener('input', programar);
+for (const id of controlesConDeslizador) {
+  const deslizador = elemento(`${id}-slider`);
+  deslizador.addEventListener('input', () => { elemento(id).value = deslizador.value; programar(); });
+}
 elemento('restaurar').addEventListener('click', () => {
   if (!estado.config) return;
-  preajuste('base');
-  for (const id of fisicos) elemento(id).value = estado.config.cobre[id];
-  elemento('efecto_tamano').checked = estado.config.cobre.efecto_tamano;
-  elemento('meta_pct').value = estado.config.meta_inicial_pct;
-  fijarTasa(estado.config.tasa_inicial_h);
+  const paso = estado.pasoGuia?.modo === estado.modo ? estado.pasoGuia : undefined;
+  cargarParametros(paso);
+  if (paso?.modo === 'cobre') estado.grafica = 'liberacion';
   programar();
 });
 elemento('reproducir').addEventListener('click', reproducir);
@@ -387,6 +400,7 @@ elemento('abrir-guia').addEventListener('click', () => {
   todos('[data-paso]')[0].focus({ preventScroll: true });
 });
 elemento('cerrar-guia').addEventListener('click', () => {
+  estado.pasoGuia = undefined;
   elemento('guia').hidden = true;
   elemento('abrir-guia').setAttribute('aria-expanded', 'false');
   elemento('abrir-guia').focus();
@@ -405,4 +419,5 @@ async function iniciar() {
   }
 }
 
+iniciarMecanismo();
 iniciar();

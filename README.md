@@ -19,7 +19,9 @@ La dirección predeterminada es [http://127.0.0.1:8765/](http://127.0.0.1:8765/)
 3. **Hipótesis de tamaño.** Abre `Liberación de Cu`, prueba 25 nm y alterna α entre 1 y 0. Compara los tres diámetros de la tabla. Con α = 0, los tres comparten el mismo resultado porque la liberación se parametriza sin dependencia del diámetro.
 4. **Control de coherencia.** Con tasa adicional de 0 h⁻¹, la carga recubierta coincide con la del control. En el modo exploratorio, sucede lo mismo al fijar la fracción de CuO en 0 %.
 
-La guía integrada aplica los tres primeros escenarios. `Serie CSV` descarga las trayectorias con los saltos representados como filas antes y después a la misma hora. `Informe JSON` guarda modo, entradas, constantes y métricas. El CSV usa comas como separador y punto decimal. La serie de la meta se muestrea cada 0,04 h como máximo y la de cobre cada 0,01 h como máximo. Las exportaciones conservan los eventos en sus horas exactas.
+El botón `Guía` aplica los tres primeros escenarios. Dentro de un paso, `Restaurar` recupera sus parámetros iniciales. La meta, la tasa y el diámetro se pueden introducir con el teclado o con sus deslizadores. En `Animación` puedes revisar las etapas de contacto, liberación e inactivación.
+
+`Serie CSV` descarga las trayectorias con los saltos representados como filas antes y después a la misma hora. `Informe JSON` guarda modo, entradas, constantes y métricas. El CSV usa comas como separador y punto decimal. La serie de la meta se muestrea cada 0,04 h como máximo y la de cobre cada 0,01 h como máximo. Las exportaciones conservan los eventos en sus horas exactas.
 
 ## Base científica y alcance
 

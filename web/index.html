@@ -17,8 +17,8 @@
       <a class="marca" href="#inicio" aria-label="NanoLab CuO, inicio"><span class="marca-icono" aria-hidden="true"><i></i><i></i><i></i></span>NanoLab <strong>CuO</strong></a>
       <nav aria-label="Navegación principal">
         <a href="#simulador">Simulador</a>
-        <a href="#metodologia">Metodología</a>
-        <button class="boton boton-contorno" id="abrir-guia" type="button" aria-controls="guia" aria-expanded="false">Guía de defensa</button>
+        <a href="#mecanismo">Animación</a>
+        <button class="boton boton-contorno" id="abrir-guia" type="button" aria-controls="guia" aria-expanded="false">Guía</button>
       </nav>
     </div>
   </header>
@@ -27,7 +27,6 @@
     <section class="hero" aria-labelledby="titulo">
       <div class="hero-imagen" role="img" aria-label="Ilustración conceptual de una película de poliuretano con partículas sobre una placa de acero"></div>
       <div class="hero-texto">
-        <p class="ceja">Investigación teórico-computacional <span></span> ULSA León</p>
         <h1 id="titulo">¿Qué efecto necesita<br class="salto-hero"> el recubrimiento?</h1>
         <p>Explora cuánto tendría que disminuir la carga bacteriana sobre acero 316L con poliuretano y CuO durante un escenario de 24 horas.</p>
         <a class="boton boton-cobre" href="#simulador">Explorar escenario</a>
@@ -59,20 +58,20 @@
         <aside class="panel ajustes" aria-labelledby="ajustes-titulo">
           <div class="panel-titulo"><h3 id="ajustes-titulo">Configura el escenario</h3><button type="button" id="restaurar" class="accion-texto">Restaurar</button></div>
           <div id="ajuste-meta" class="ajuste-principal">
-            <div class="etiqueta-rango"><label for="meta_pct">Meta de reducción media</label><output id="meta-valor" for="meta_pct">50 %</output></div>
-            <input type="range" id="meta_pct" min="0" max="99" step="1" value="50">
+            <div class="etiqueta-rango"><label for="meta_pct">Meta de reducción media</label><div class="entrada-rango"><input type="number" id="meta_pct" inputmode="numeric" min="0" max="99" step="1" value="50" aria-describedby="unidad-meta" required><span id="unidad-meta">%</span></div></div>
+            <input type="range" id="meta_pct-slider" aria-label="Deslizador de meta de reducción (%)" min="0" max="99" step="1" value="50">
             <div class="extremos"><span>0 %</span><span>99 %</span></div>
             <p>Meta ilustrativa para la carga media de 24 h.</p>
           </div>
           <div id="ajuste-tasa" class="ajuste-principal" hidden>
-            <div class="etiqueta-rango"><label for="tasa_h">Tasa adicional de inactivación</label><output id="tasa-valor" for="tasa_h">0,50 h⁻¹</output></div>
-            <input type="range" id="tasa_h" min="0" max="4" step="0.001" value="0.5">
+            <div class="etiqueta-rango"><label for="tasa_h">Tasa adicional de inactivación</label><div class="entrada-rango"><input type="number" id="tasa_h" inputmode="decimal" min="0" max="200" step="0.001" value="0.5" aria-describedby="unidad-tasa" required><span id="unidad-tasa">h⁻¹</span></div></div>
+            <input type="range" id="tasa_h-slider" aria-label="Deslizador de tasa de inactivación (por hora)" min="0" max="4" step="0.001" value="0.5">
             <div class="extremos"><span>0 h⁻¹</span><span id="tasa-max">4 h⁻¹</span></div>
             <p>Tasa hipotética aplicada a la superficie recubierta.</p>
           </div>
           <div id="ajuste-cobre" class="ajuste-principal" hidden>
-            <div class="etiqueta-rango"><label for="diametro_nm">Diámetro ideal de partícula</label><output id="diametro-valor" for="diametro_nm">50 nm</output></div>
-            <input type="range" id="diametro_nm" min="10" max="200" step="1" value="50">
+            <div class="etiqueta-rango"><label for="diametro_nm">Diámetro ideal de partícula</label><div class="entrada-rango"><input type="number" id="diametro_nm" inputmode="numeric" min="10" max="200" step="1" value="50" aria-describedby="unidad-diametro" required><span id="unidad-diametro">nm</span></div></div>
+            <input type="range" id="diametro_nm-slider" aria-label="Deslizador de diámetro de partícula (nm)" min="10" max="200" step="1" value="50">
             <div class="extremos"><span>10 nm</span><span>200 nm</span></div>
             <label class="casilla"><input type="checkbox" id="efecto_tamano" checked> Vincular tamaño y liberación (α = 1)</label>
             <div class="campos dos" id="campos-cobre">
@@ -149,14 +148,31 @@
       </div>
     </section>
 
-    <section id="metodologia" class="metodologia" aria-labelledby="metodologia-titulo">
-      <div class="metodologia-titulo"><p class="ceja">Trazabilidad científica</p><h2 id="metodologia-titulo">Qué representa el modelo</h2></div>
-      <div class="metodologia-grid">
-        <article><h3>Material de estudio</h3><p>Película conceptual de poliuretano con nanopartículas de CuO sobre acero 316L. El diseño base usa 50 nm, 10 % p/p y 50 µm de espesor (apartado 5.3, tablas 7 y 8).</p></article>
-        <article><h3>Desempeño requerido</h3><p>Entre eventos, la carga recubierta sigue <span class="ecuacion">N(t) = N₀e<sup>−kt</sup></span>. La búsqueda calcula la menor tasa que cumple la meta elegida sobre la media de 24 h. Ambos escenarios reciben los mismos aportes y limpiezas.</p></article>
-        <article><h3>Liberación exploratoria</h3><p>Higuchi aproxima la masa de Cu liberada y Chick–Watson la inactivación asociada. Los anclajes de referencia proceden de cobre metálico sobre vidrio. <a href="https://doi.org/10.1038/s43246-024-00472-w" target="_blank" rel="noopener">Graham y colaboradores (2024)</a></p></article>
+    <section id="mecanismo" class="mecanismo" aria-labelledby="mecanismo-titulo">
+      <div class="mecanismo-cabecera"><h2 id="mecanismo-titulo">Cómo actuaría el recubrimiento</h2><p>Del cobre en la película a la disminución de la carga viable.</p></div>
+      <div class="microscopio">
+        <div class="microscopio-escena">
+          <canvas id="vista-mecanismo" role="img" aria-label="Vista en corte de una película de poliuretano con CuO sobre acero 316L, con cobre liberándose al líquido y disminución de la carga viable."></canvas>
+          <span class="microscopio-escala">Ilustración conceptual · Fuera de escala</span>
+        </div>
+        <ul class="microscopio-leyenda" aria-label="Elementos de la ilustración">
+          <li><i class="muestra-viable" aria-hidden="true"></i>Bacteria viable</li>
+          <li><i class="muestra-inactiva" aria-hidden="true"></i>Bacteria inactivada</li>
+          <li><i class="muestra-cobre" aria-hidden="true"></i>Cobre liberado</li>
+          <li><i class="muestra-pelicula" aria-hidden="true"></i>Poliuretano con CuO</li>
+          <li><i class="muestra-acero" aria-hidden="true"></i>Acero 316L</li>
+        </ul>
+        <div class="microscopio-controles">
+          <div class="microscopio-pasos" role="group" aria-label="Etapas de la animación">
+            <button type="button" data-fase="0" aria-pressed="true">Contacto</button>
+            <button type="button" data-fase="1" aria-pressed="false">Liberación de Cu</button>
+            <button type="button" data-fase="2" aria-pressed="false">Inactivación</button>
+          </div>
+          <button type="button" id="animar-mecanismo" class="boton boton-cobre">Reproducir</button>
+        </div>
+        <p id="descripcion-mecanismo" class="microscopio-descripcion" role="status">Las bacterias llegan al líquido sobre la superficie recubierta.</p>
       </div>
-      <p class="cierre-metodo">Las metas y condiciones operativas son hipotéticas. La eficacia de la formulación, su durabilidad y la relevancia clínica requieren evidencia experimental independiente.</p>
+      <p class="mecanismo-nota">La animación ilustra el mecanismo modelado. Sus tiempos, tamaños y cantidad de bacterias son ilustrativos.</p>
     </section>
   </main>
   <footer class="pie"><div class="contenedor"><strong>NanoLab CuO</strong><span>Herramienta de apoyo a la investigación · ULSA León, Nicaragua</span></div></footer>

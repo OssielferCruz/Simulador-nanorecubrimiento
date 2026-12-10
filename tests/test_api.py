@@ -40,7 +40,7 @@ class ServidorTest(unittest.TestCase):
                     respuesta = conn.getresponse()
                     self.assertEqual(respuesta.status, 200)
                     self.assertEqual(json.load(respuesta)["fijos"]["horizonte_h"], 24)
-                for ruta, tipo in (("/", "text/html"), ("/app.js", "text/javascript"),
+                for ruta, tipo in (("/", "text/html"), ("/app.js", "text/javascript"), ("/mecanismo.js", "text/javascript"),
                                    ("/estilos.css", "text/css"), ("/assets/recubrimiento.webp", "image/webp")):
                     conn.request("GET", ruta)
                     respuesta = conn.getresponse()
